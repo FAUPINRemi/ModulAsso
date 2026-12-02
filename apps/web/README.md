@@ -10,15 +10,15 @@ npm install
 npm run dev
 ```
 
-Ouvre http://localhost:3000 puis choisis **Mode démo**. Aucune API n'est nécessaire pour l'instant.
+Ouvre http://localhost:3000. Pour l'instant seule la page `/connexion` (provisoire) existe :
+les pages sont redéveloppées étape par étape sur l'API (voir `docs/plan-demarrage.md`).
 
-## Ce qui est de la démo (à remplacer)
+## Ce qui est déjà là
 
-| Quoi | Où | Remplacé par |
-| --- | --- | --- |
-| Session dans un cookie | `src/lib/session.ts`, `features/socle/actions.ts` | Jeton de l'API dans un cookie httpOnly |
-| Données d'exemple | `features/*/mock.ts` | Client généré `packages/api-client` dans des server actions |
-| Ordre des widgets dans le navigateur | `components/dashboard/WidgetGrid` | Table `vue_dashboard` |
+- `src/components/` : composants partagés (ui, forms, data, feedback, layout, calendar, dashboard).
+- `src/lib/` : config, cookies, dates, device, cx.
+- `src/proxy.ts` : session demandée et choix bureau/mobile.
+- `src/app/globals.css` : la charte (tokens Tailwind).
 
 ## Vue bureau ou mobile
 
