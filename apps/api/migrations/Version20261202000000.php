@@ -32,12 +32,30 @@ final class Version20261202000000 extends AbstractMigration
         throw new IrreversibleMigration('Le schéma initial ne se défait pas.');
     }
 
-    /** @return string[] */
+    /**
+     * Liste figée : un fichier schema/*.sql ajouté plus tard appartient à une
+     * nouvelle migration (il ne doit jamais rejoindre cette liste après coup,
+     * sinon il serait exécuté deux fois sur une base neuve).
+     *
+     * @return string[]
+     */
     private function fichiers(): array
     {
-        $fichiers = glob(__DIR__ . '/schema/*.sql');
-        sort($fichiers);
-
-        return $fichiers;
+        return array_map(
+            fn (string $nom) => __DIR__ . '/schema/' . $nom,
+            [
+                '01_fonctions.sql',
+                '02_comptes_catalogue.sql',
+                '03_structures_equipes.sql',
+                '04_evenements_groupes.sql',
+                '05_planning_echeances_notifications.sql',
+                '06_stock_materiel.sql',
+                '07_tableau_de_bord_import.sql',
+                '08_journal.sql',
+                '09_messagerie.sql',
+                '10_rls.sql',
+                '11_acces_hors_structure.sql',
+            ],
+        );
     }
 }
