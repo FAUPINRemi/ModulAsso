@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Racine = apps/web : évite qu'un package.json hors dépôt (ex. C:\Users\carlh) soit pris pour la racine.
   turbopack: { root: process.cwd() },
+  experimental: { agentUpgrade: "security" },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
