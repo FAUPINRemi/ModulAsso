@@ -55,15 +55,18 @@ exec_owner php bin/console doctrine:migrations:migrate --no-interaction >/dev/nu
 echo "fixtures (utilisateurs, rôles, module, trois structures)..."
 docker exec -e PGPASSWORD="$owner_pw" "$conteneur" sh -c \
   "apt-get install -y -qq postgresql-client >/dev/null 2>&1"
-# Mot de passe "Secret123!" (bcrypt) pour les deux utilisateurs. c1 (dirigeant) est membre de
+# Mot de passe "Secret123!" (bcrypt) pour les trois utilisateurs. c1 (dirigeant) est membre de
 # a001 (module actif) et b001 (module inactif), mais pas de c001 : sert à tester le refus "pas
 # membre". c2 (bénévole, pas de droit de modification) est membre de a001 uniquement : sert à
-# tester le refus "droit insuffisant" sur /membres et /structure.
+# tester le refus "droit insuffisant" sur /membres et /structure. c3 n'est membre de rien :
+# dédié au test de suppression RGPD (un utilisateur qu'aucun autre test ne réutilise après).
 docker exec -i -e PGPASSWORD="$owner_pw" "$conteneur" psql -q -h db -U modulasso_owner -d modulasso -v ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO utilisateur (id, email, mot_de_passe_hash) VALUES
   ('00000000-0000-0000-0000-0000000000c1', 'test@alveo.local',
    '$2y$12$MkBq2oYOK.Re16cINEuSXebfbxAYKFWST3GTTCZOs6G2PEP4iFkti'),
   ('00000000-0000-0000-0000-0000000000c2', 'benevole@alveo.local',
+   '$2y$12$MkBq2oYOK.Re16cINEuSXebfbxAYKFWST3GTTCZOs6G2PEP4iFkti'),
+  ('00000000-0000-0000-0000-0000000000c3', 'a-supprimer@alveo.local',
    '$2y$12$MkBq2oYOK.Re16cINEuSXebfbxAYKFWST3GTTCZOs6G2PEP4iFkti');
 INSERT INTO role (id, code, libelle) VALUES
   ('00000000-0000-0000-0000-000000000001', 'dirigeant', 'Dirigeant'),

@@ -89,6 +89,16 @@ class AuthController
             throw new UnauthorizedHttpException('Bearer', 'Jeton de rafraîchissement révoqué.');
         }
 
+        // Un compte supprimé (RGPD) ne doit plus pouvoir prolonger sa session via un
+        // refresh token émis avant la suppression.
+        $existe = $this->connexion->fetchOne(
+            'SELECT 1 FROM utilisateur WHERE id = :id AND supprime_le IS NULL',
+            ['id' => $donnees['sub']],
+        );
+        if (!$existe) {
+            throw new UnauthorizedHttpException('Bearer', 'Compte supprimé.');
+        }
+
         return $donnees;
     }
 
