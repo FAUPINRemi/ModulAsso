@@ -6,7 +6,7 @@ import { isMobilePath, pickVue, toDesktopPath, toMobilePath } from "@/lib/device
 // Il fait deux choses : demander une session, puis choisir la vue bureau ou mobile.
 // Le vrai contrôle des droits reste dans l'API (jeton, rôle, module actif).
 
-const PUBLIC_PREFIXES = ["/connexion", "/inscription", "/invitation"];
+const PUBLIC_PREFIXES = ["/connexion", "/inscription", "/invitation", "/creer-mon-asso"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -21,7 +21,8 @@ export function proxy(request: NextRequest) {
   };
 
   if (isPublic) return hasSession && pathname === "/connexion" ? redirectTo("/") : NextResponse.next();
-  if (!hasSession) return redirectTo("/connexion");
+  // Sans session, "/" affiche l'écran Bienvenue (app/page.tsx).
+  if (!hasSession) return pathname === "/" ? NextResponse.next() : redirectTo("/connexion");
 
   const vue = pickVue({
     cookie: request.cookies.get(VUE_COOKIE)?.value,
