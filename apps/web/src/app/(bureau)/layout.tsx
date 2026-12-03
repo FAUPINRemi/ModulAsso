@@ -3,11 +3,14 @@ import type { ReactNode } from "react";
 import { BureauShell } from "@/components/layout/BureauShell";
 import type { TopBarItem } from "@/components/layout/TopBar";
 import { apiFetch } from "@/lib/api";
+import { estDirigeant } from "@/lib/role";
 import { jetonAcces, structureCourante } from "@/lib/session";
 
-const ITEMS: TopBarItem[] = [
+const ITEMS_BASE: TopBarItem[] = [
   { href: "/tableau-de-bord", label: "Tableau de bord" },
   { href: "/agenda", label: "Agenda" },
+  { href: "/dispos", label: "Disponibilités" },
+  { href: "/taches", label: "Tâches" },
 ];
 
 // menu : réservé au menu utilisateur (avatar, déconnexion...), à poser quand il existera.
@@ -17,7 +20,11 @@ export default async function BureauLayout({ children }: { children: ReactNode }
     redirect("/choisir-structure");
   }
 
-  const structure = await apiFetch<{ nom: string }>("/structure", { jeton: await jetonAcces(), structureId });
+  const [structure, dirigeant] = await Promise.all([
+    apiFetch<{ nom: string }>("/structure", { jeton: await jetonAcces(), structureId }),
+    estDirigeant(),
+  ]);
+  const ITEMS = dirigeant ? [...ITEMS_BASE, { href: "/groupes", label: "Groupes" }] : ITEMS_BASE;
 
   return (
     <BureauShell structure={structure.nom} items={ITEMS} menu={null}>
