@@ -40,7 +40,7 @@ class TacheController
         $taches = $this->connexion->fetchAllAssociative(
             sprintf(
                 'SELECT t.id, t.titre, t.description, t.echeance_le, t.evenement_id, t.faite_le,
-                        t.membre_id, u.nom, u.prenom
+                        t.membre_id, u.nom, u.prenom, (m.utilisateur_id IS NOT DISTINCT FROM utilisateur_courant() AND m.id IS NOT NULL) AS a_moi
                    FROM tache t
                    LEFT JOIN membre m ON m.id = t.membre_id
                    LEFT JOIN utilisateur u ON u.id = m.utilisateur_id
@@ -120,9 +120,10 @@ class TacheController
         }
 
         $lignes = $this->connexion->executeStatement(
-            'UPDATE tache SET faite_le = CASE WHEN :faite THEN now() ELSE NULL END
+            // Booléen en texte : pdo_pgsql envoie un false PHP comme '' (voir ModuleController).
+            'UPDATE tache SET faite_le = CASE WHEN CAST(:faite AS boolean) THEN now() ELSE NULL END
               WHERE id = :id AND structure_id = :structure',
-            ['faite' => $faite, 'id' => $id, 'structure' => $structureId],
+            ['faite' => $faite ? 'true' : 'false', 'id' => $id, 'structure' => $structureId],
         );
         if ($lignes === 0) {
             throw new NotFoundHttpException('Tâche introuvable.');
