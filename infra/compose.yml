@@ -23,7 +23,13 @@ x-api: &api
     RABBITMQ_VHOST: modulasso
     RABBITMQ_USER: modulasso
     RABBITMQ_PASSWORD_FILE: /run/secrets/rabbitmq_password
-  secrets: [app_secret, db_app_password, rabbitmq_password]
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET_FILE: /run/secrets/google_client_secret
+    APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+    APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+    APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+    APPLE_PRIVATE_KEY_FILE: /run/secrets/apple_private_key
+  secrets: [app_secret, db_app_password, rabbitmq_password, google_client_secret, apple_private_key]
   tmpfs: [/tmp]
   depends_on:
     db: { condition: service_healthy }
@@ -114,6 +120,7 @@ services:
     image: modulasso/web:local
     environment:
       API_URL: http://api:8080
+      PUBLIC_URL: https://${MODULASSO_DOMAINE}
     tmpfs: [/tmp]
     depends_on: [api]
     networks: [traefik, interne]
@@ -155,3 +162,7 @@ secrets:
     file: ${MODULASSO_SECRETS:-./secrets}/rabbitmq_password
   app_secret:
     file: ${MODULASSO_SECRETS:-./secrets}/app_secret
+  google_client_secret:
+    file: ${MODULASSO_SECRETS:-./secrets}/google_client_secret
+  apple_private_key:
+    file: ${MODULASSO_SECRETS:-./secrets}/apple_private_key
