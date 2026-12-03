@@ -2,6 +2,7 @@
 
 namespace App\EventListener;
 
+use App\Attribute\LocalisateurAttribut;
 use App\Attribute\RequiresModule;
 use App\Structure\ContexteStructure;
 use Doctrine\DBAL\Connection;
@@ -25,24 +26,10 @@ class RequiresModuleListener
 
     public function surControleur(ControllerEvent $event): void
     {
-        $controleur = $event->getController();
-        if (is_array($controleur)) {
-            [$objet, $methode] = $controleur;
-            $reflexion = new \ReflectionMethod($objet, $methode);
-        } else {
-            $reflexion = new \ReflectionMethod($controleur, '__invoke');
-        }
-
-        $attributs = $reflexion->getAttributes(RequiresModule::class);
-        if ($attributs === []) {
-            $attributs = $reflexion->getDeclaringClass()->getAttributes(RequiresModule::class);
-        }
-        if ($attributs === []) {
+        $exigence = LocalisateurAttribut::trouver($event, RequiresModule::class);
+        if ($exigence === null) {
             return;
         }
-
-        /** @var RequiresModule $exigence */
-        $exigence = $attributs[0]->newInstance();
 
         $structureId = $this->contexte->id();
         if ($structureId === null) {
