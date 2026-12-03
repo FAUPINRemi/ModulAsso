@@ -26,7 +26,7 @@ class AuthentificationListener
     private const ROUTES_PUBLIQUES = [
         'sante', 'auth_connexion', 'auth_rafraichissement', 'auth_deconnexion',
         'auth_externe_liste', 'auth_externe_autorisation', 'auth_externe_connexion',
-        'demande_structure_creer',
+        'demande_structure_creer', 'invitations_apercu', 'invitations_accepter',
     ];
     private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 

@@ -120,7 +120,7 @@ class UtilisateurController
     private function profil(): array
     {
         $utilisateur = $this->connexion->fetchAssociative(
-            'SELECT id, email, nom, prenom, telephone, photo_url, email_verifie_le, cree_le
+            'SELECT id, email, nom, prenom, telephone, photo_url, email_verifie_le, cree_le, est_super_admin
                FROM utilisateur WHERE id = :id',
             ['id' => $this->contexte->id()],
         );

@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Attribute\RequiresModule;
 use App\Attribute\RequiresRole;
+use App\Notification\Notifications;
 use App\Structure\ContexteStructure;
 use App\Structure\ContexteUtilisateur;
 use Doctrine\DBAL\Connection;
@@ -23,6 +24,7 @@ class EvenementController
         private readonly Connection $connexion,
         private readonly ContexteStructure $contexte,
         private readonly ContexteUtilisateur $utilisateur,
+        private readonly Notifications $notifications,
     ) {
     }
 
@@ -45,7 +47,9 @@ class EvenementController
         $evenements = $this->connexion->fetchAllAssociative(
             sprintf(
                 'SELECT e.id, e.titre, e.description, e.debut, e.fin, e.lieu_id, l.nom AS lieu_nom,
-                        (SELECT count(*) FROM participation p WHERE p.evenement_id = e.id AND p.statut != \'desiste\') AS inscrits
+                        (SELECT count(*) FROM participation p WHERE p.evenement_id = e.id AND p.statut != \'desiste\') AS inscrits,
+                        (SELECT p.statut FROM participation p JOIN membre mb ON mb.id = p.membre_id
+                          WHERE p.evenement_id = e.id AND mb.utilisateur_id = utilisateur_courant()) AS ma_participation
                    FROM evenement e
                    LEFT JOIN lieu l ON l.id = e.lieu_id
                   WHERE %s
@@ -71,12 +75,17 @@ class EvenementController
               ORDER BY u.nom, u.prenom',
             ['id' => $id],
         );
+        $evenement['ma_participation'] = $this->connexion->fetchOne(
+            'SELECT p.statut FROM participation p JOIN membre mb ON mb.id = p.membre_id
+              WHERE p.evenement_id = :id AND mb.utilisateur_id = utilisateur_courant()',
+            ['id' => $id],
+        ) ?: null;
 
         return new JsonResponse($evenement);
     }
 
     #[Route('/evenements', name: 'evenements_creer', methods: ['POST'])]
-    #[RequiresRole('dirigeant')]
+    #[RequiresRole('dirigeant', 'responsable')]
     public function creer(Request $requete): JsonResponse
     {
         $structureId = $this->structureIdOuErreur();
@@ -98,11 +107,20 @@ class EvenementController
             ],
         );
 
+        $debut = (new \DateTimeImmutable($corps['debut']))->setTimezone(new \DateTimeZone('Europe/Paris'));
+        $this->notifications->envoyer(
+            $this->notifications->destinataires($structureId, [], [(string) $this->utilisateur->id()]),
+            $structureId,
+            'Nouvel événement : '.$corps['titre'],
+            sprintf('Le %s à %s. Dites si vous venez.', $debut->format('d/m'), $debut->format('H\hi')),
+            '/agenda/'.$id,
+        );
+
         return new JsonResponse(['id' => $id], 201);
     }
 
     #[Route('/evenements/{id}', name: 'evenements_modifier', methods: ['PATCH'])]
-    #[RequiresRole('dirigeant')]
+    #[RequiresRole('dirigeant', 'responsable')]
     public function modifier(string $id, Request $requete): JsonResponse
     {
         $structureId = $this->structureIdOuErreur();
@@ -130,7 +148,7 @@ class EvenementController
     }
 
     #[Route('/evenements/{id}', name: 'evenements_supprimer', methods: ['DELETE'])]
-    #[RequiresRole('dirigeant')]
+    #[RequiresRole('dirigeant', 'responsable')]
     public function supprimer(string $id): Response
     {
         $structureId = $this->structureIdOuErreur();
@@ -175,6 +193,25 @@ class EvenementController
         }
         if (!is_string($corps['debut'] ?? null) || !is_string($corps['fin'] ?? null)) {
             throw new BadRequestHttpException('debut et fin requis.');
+        }
+        try {
+            $debut = new \DateTimeImmutable($corps['debut']);
+            $fin = new \DateTimeImmutable($corps['fin']);
+        } catch (\Exception) {
+            throw new BadRequestHttpException('debut ou fin : date invalide.');
+        }
+        if ($fin <= $debut) {
+            throw new BadRequestHttpException('La fin doit être après le début.');
+        }
+        if (isset($corps['lieu_id']) && (!is_string($corps['lieu_id'])
+            || !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $corps['lieu_id']))) {
+            throw new BadRequestHttpException('lieu_id invalide.');
+        }
+        if (isset($corps['lieu_id']) && !$this->connexion->fetchOne(
+            'SELECT 1 FROM lieu WHERE id = :id AND structure_id = :structure',
+            ['id' => $corps['lieu_id'], 'structure' => $this->structureIdOuErreur()],
+        )) {
+            throw new BadRequestHttpException('lieu_id invalide.');
         }
     }
 

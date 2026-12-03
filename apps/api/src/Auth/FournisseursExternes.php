@@ -84,7 +84,7 @@ class FournisseursExternes
     /**
      * Échange le code puis vérifie l'id_token.
      *
-     * @return array{identifiant: string, email: string, email_verifie: bool}
+     * @return array{identifiant: string, email: string, email_verifie: bool, prenom: ?string, nom: ?string}
      */
     public function identite(string $fournisseur, string $code, string $redirectUri, string $nonce, ?string $codeVerifier): array
     {
@@ -129,7 +129,14 @@ class FournisseursExternes
         // Apple renvoie parfois "true" en texte.
         $verifie = in_array($jeton['email_verified'] ?? false, [true, 'true'], true);
 
-        return ['identifiant' => $jeton['sub'], 'email' => $jeton['email'], 'email_verifie' => $verifie];
+        // Google met le nom dans le jeton (scope "profile"). Apple ne l'envoie qu'au formulaire du premier retour.
+        return [
+            'identifiant' => $jeton['sub'],
+            'email' => $jeton['email'],
+            'email_verifie' => $verifie,
+            'prenom' => is_string($jeton['given_name'] ?? null) ? $jeton['given_name'] : null,
+            'nom' => is_string($jeton['family_name'] ?? null) ? $jeton['family_name'] : null,
+        ];
     }
 
     /** Apple n'a pas de secret fixe : un JWT ES256 signé avec la clé .p8, valable 5 minutes. */

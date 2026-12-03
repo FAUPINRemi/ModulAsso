@@ -58,8 +58,8 @@ class AuthExterneController
         $utilisateurId = $this->comptes->utilisateurPour(
             $fournisseur,
             $identite,
-            $this->texte($corps, 'prenom'),
-            $this->texte($corps, 'nom'),
+            $this->texte($corps, 'prenom') ?? $identite['prenom'],
+            $this->texte($corps, 'nom') ?? $identite['nom'],
         );
 
         return new JsonResponse([
