@@ -10,6 +10,8 @@ CREATE ROLE modulasso_app LOGIN PASSWORD :'app_pw';
 CREATE ROLE modulasso_stats LOGIN PASSWORD :'stats_pw';
 
 CREATE DATABASE modulasso OWNER modulasso_owner;
+-- Lu par les migrations (09_rls.sql), qui ne connaissent pas les noms des rôles.
+ALTER DATABASE modulasso SET modulasso.role_app = 'modulasso_app';
 
 \connect modulasso
 
