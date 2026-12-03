@@ -24,3 +24,13 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # Connexion Google et Apple : un fournisseur sans identifiant ou avec un secret vide est dÃ©sactivÃ©.
+    App\Auth\FournisseursExternes:
+        arguments:
+            $googleClientId: '%env(default::GOOGLE_CLIENT_ID)%'
+            $googleClientSecret: '%env(default::trim:file:GOOGLE_CLIENT_SECRET_FILE)%'
+            $appleClientId: '%env(default::APPLE_CLIENT_ID)%'
+            $appleTeamId: '%env(default::APPLE_TEAM_ID)%'
+            $appleKeyId: '%env(default::APPLE_KEY_ID)%'
+            $applePrivateKey: '%env(default::file:APPLE_PRIVATE_KEY_FILE)%'
