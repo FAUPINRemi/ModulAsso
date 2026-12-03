@@ -22,6 +22,7 @@ x-api: &api
     RABBITMQ_PORT: "5672"
     RABBITMQ_VHOST: modulasso
     RABBITMQ_USER: modulasso
+    RABBITMQ_PASSWORD_FILE: /run/secrets/rabbitmq_password
   secrets: [app_secret, db_app_password, rabbitmq_password]
   tmpfs: [/tmp]
   depends_on:
