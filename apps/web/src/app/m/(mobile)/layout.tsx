@@ -9,6 +9,7 @@ const ITEMS: BottomNavItem[] = [
   { href: "/m/agenda", label: "Agenda", icon: "calendar" },
   { href: "/m/dispos", label: "Dispos", icon: "dispos" },
   { href: "/m/taches", label: "Tâches", icon: "taches" },
+  { href: "/m/stock", label: "Stock", icon: "stock" },
 ];
 
 export default async function MobileLayout({ children }: { children: ReactNode }) {

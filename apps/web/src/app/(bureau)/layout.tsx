@@ -11,6 +11,7 @@ const ITEMS_BASE: TopBarItem[] = [
   { href: "/agenda", label: "Agenda" },
   { href: "/dispos", label: "Disponibilités" },
   { href: "/taches", label: "Tâches" },
+  { href: "/stock", label: "Stock" },
 ];
 
 // menu : réservé au menu utilisateur (avatar, déconnexion...), à poser quand il existera.
