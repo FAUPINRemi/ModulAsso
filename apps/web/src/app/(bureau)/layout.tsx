@@ -12,6 +12,7 @@ const ITEMS_BASE: TopBarItem[] = [
   { href: "/dispos", label: "Disponibilités" },
   { href: "/taches", label: "Tâches" },
   { href: "/stock", label: "Stock" },
+  { href: "/messagerie", label: "Messagerie" },
 ];
 
 // menu : réservé au menu utilisateur (avatar, déconnexion...), à poser quand il existera.
