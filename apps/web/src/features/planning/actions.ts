@@ -1,8 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { apiFetch } from "@/lib/api";
+import { redirect } from "next/navigation";
+import { ApiError, apiFetch } from "@/lib/api";
+import { parisVersIso } from "@/lib/heure-paris";
 import { jetonAcces, structureCourante } from "@/lib/session";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function revaliderAgenda(id?: string): void {
+  for (const p of ["/agenda", "/m/agenda", "/tableau-de-bord", "/m"]) revalidatePath(p);
+  if (id) {
+    revalidatePath(`/agenda/${id}`);
+    revalidatePath(`/m/agenda/${id}`);
+  }
+}
 
 export async function participerAction(donnees: FormData): Promise<void> {
   const evenementId = String(donnees.get("evenement_id") ?? "");
@@ -18,6 +30,45 @@ export async function participerAction(donnees: FormData): Promise<void> {
     structureId: await structureCourante(),
   });
 
-  revalidatePath("/agenda");
-  revalidatePath("/m/agenda");
+  revaliderAgenda(evenementId);
+}
+
+export type EtatEvenement = { erreur?: string };
+
+/** Créer un événement. Dirigeant et responsable (vérifié par l'API). */
+export async function creerEvenementAction(_etat: EtatEvenement, donnees: FormData): Promise<EtatEvenement> {
+  const champ = (nom: string) => String(donnees.get(nom) ?? "").trim();
+  const titre = champ("titre");
+  const lieu = champ("lieu_id");
+  if (titre.length < 2 || titre.length > 150) return { erreur: "Donnez un titre (2 à 150 caractères)." };
+
+  const debut = parisVersIso(champ("date"), champ("debut"));
+  const fin = parisVersIso(champ("date"), champ("fin"));
+  if (!debut || !fin) return { erreur: "Choisissez une date et des heures." };
+  if (fin <= debut) return { erreur: "L'heure de fin doit être après l'heure de début." };
+
+  let id: string;
+  try {
+    ({ id } = await apiFetch<{ id: string }>("/evenements", {
+      methode: "POST",
+      corps: { titre, description: champ("description") || null, debut, fin, lieu_id: UUID.test(lieu) ? lieu : null },
+      jeton: await jetonAcces(),
+      structureId: await structureCourante(),
+    }));
+  } catch (erreur) {
+    if (erreur instanceof ApiError && erreur.statut === 403) return { erreur: "Seuls le dirigeant et les responsables peuvent créer un événement." };
+    if (erreur instanceof ApiError && erreur.statut === 400) return { erreur: erreur.message };
+    return { erreur: "Création impossible. Réessayez." };
+  }
+
+  revaliderAgenda();
+  redirect(`/agenda/${id}`);
+}
+
+export async function supprimerEvenementAction(donnees: FormData): Promise<void> {
+  const id = String(donnees.get("id") ?? "");
+  if (!UUID.test(id)) return;
+  await apiFetch(`/evenements/${id}`, { methode: "DELETE", jeton: await jetonAcces(), structureId: await structureCourante() });
+  revaliderAgenda();
+  redirect("/agenda");
 }

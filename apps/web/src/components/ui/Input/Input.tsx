@@ -9,7 +9,7 @@ export function Input({ className, invalid, ...rest }: ComponentProps<"input"> &
   return (
     <input
       aria-invalid={invalid || undefined}
-      className={cx(fieldClasses, invalid ? "border-danger-strong" : "border-line", className)}
+      className={cx(fieldClasses, invalid ? "border-danger-strong" : "border-line-strong", className)}
       {...rest}
     />
   );

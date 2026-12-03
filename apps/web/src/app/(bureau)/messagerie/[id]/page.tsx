@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Conversation } from "@/features/messagerie/components/Conversation";
+import { MessagerieBureau } from "@/features/messagerie/components/MessagerieBureau";
 
 export const metadata: Metadata = { title: "Conversation" };
 
 export default async function ConversationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <Conversation id={id} />;
+  return <MessagerieBureau id={id} />;
 }

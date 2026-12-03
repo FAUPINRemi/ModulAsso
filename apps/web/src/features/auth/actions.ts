@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { suiteApresConnexion } from "@/features/invitations/attente";
 import { ApiError, apiFetch } from "@/lib/api";
 import { effacerSession, jetonRafraichissement, poserSession } from "@/lib/session";
 
@@ -28,7 +29,7 @@ export async function connecterAction(_etat: EtatConnexion, donnees: FormData): 
     return { erreur: "Connexion impossible. Réessaie." };
   }
 
-  redirect("/");
+  redirect(await suiteApresConnexion());
 }
 
 export async function deconnecterAction(): Promise<void> {

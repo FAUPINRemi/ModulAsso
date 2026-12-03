@@ -1,37 +1,40 @@
 import Link from "next/link";
-import { ChevronRight, Mail, Building2 } from "lucide-react";
+import { House, Mail } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button/ButtonLink";
-import { Card } from "@/components/ui/Card";
+import { MarqueAlveo } from "@/components/ui/Logo";
 
 /** Maquette M-Bienvenue : premier écran d'une personne sans session. */
 export function Bienvenue() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-ink">Bienvenue</h1>
-        <p className="mt-1 text-muted">L&apos;outil simple pour organiser votre association.</p>
+    <div className="flex flex-1 flex-col gap-[22px] px-6 pt-14 pb-7">
+      <MarqueAlveo />
+      <div>
+        <h1 className="text-[28px] font-bold leading-tight text-ink">L&apos;appli gratuite des petites associations</h1>
+        <p className="mt-2 text-muted">Agenda, bénévoles, rappels, stock et matériel, au même endroit.</p>
       </div>
 
-      <Card className="flex items-start gap-3">
-        <Mail className="mt-0.5 size-6 shrink-0 text-brand-700" aria-hidden />
-        <div>
-          <p className="font-semibold text-ink">J&apos;ai reçu une invitation</p>
-          <p className="text-sm text-muted">Ouvrez le lien reçu par e-mail ou SMS : il vous amène directement ici.</p>
+      <div className="mt-auto flex flex-col gap-2.5">
+        {/* Pas de lien : l'invitation s'ouvre depuis le lien reçu, qui mène directement à la bonne page. */}
+        <div className="flex items-center gap-3.5 rounded-2xl border-2 border-brand-600 bg-brand-50 p-4">
+          <Mail className="size-[26px] shrink-0 text-brand-800" aria-hidden />
+          <span className="flex-1">
+            <span className="block text-[17px] font-bold text-ink">J&apos;ai reçu une invitation</span>
+            <span className="block text-sm text-muted">Ouvrez le lien reçu par e-mail, SMS ou WhatsApp</span>
+          </span>
         </div>
-      </Card>
+        <Link
+          href="/creer-mon-asso"
+          className="flex items-center gap-3.5 rounded-2xl border border-line p-4 transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600"
+        >
+          <House className="size-[26px] shrink-0 text-brand-800" aria-hidden />
+          <span className="flex-1">
+            <span className="block text-[17px] font-bold text-ink">Créer mon association</span>
+            <span className="block text-sm text-muted">Vous gérez une asso et voulez l&apos;utiliser</span>
+          </span>
+        </Link>
+      </div>
 
-      <Link href="/creer-mon-asso" className="rounded-2xl focus-visible:outline-2 focus-visible:outline-brand-600">
-        <Card className="flex items-center gap-3 transition-colors hover:bg-brand-50">
-          <Building2 className="size-6 shrink-0 text-brand-700" aria-hidden />
-          <div className="flex-1">
-            <p className="font-semibold text-ink">Créer mon association</p>
-            <p className="text-sm text-muted">Nous validons la demande, puis vous invitez votre équipe.</p>
-          </div>
-          <ChevronRight className="size-5 text-muted" aria-hidden />
-        </Card>
-      </Link>
-
-      <ButtonLink href="/connexion" variant="secondary" size="lg" full>
+      <ButtonLink href="/connexion" size="lg" full>
         J&apos;ai déjà un compte
       </ButtonLink>
     </div>

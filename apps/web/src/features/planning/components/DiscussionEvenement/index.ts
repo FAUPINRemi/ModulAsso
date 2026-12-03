@@ -1,0 +1,1 @@
+export { DiscussionEvenement } from "./DiscussionEvenement";

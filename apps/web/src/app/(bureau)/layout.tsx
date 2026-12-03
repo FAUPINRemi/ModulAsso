@@ -1,38 +1,62 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { TempsReel } from "@/components/feedback/TempsReel";
 import { BureauShell } from "@/components/layout/BureauShell";
-import type { TopBarItem } from "@/components/layout/TopBar";
-import { apiFetch } from "@/lib/api";
-import { modulesActifs } from "@/lib/modules";
-import { estDirigeant } from "@/lib/role";
-import { jetonAcces, structureCourante } from "@/lib/session";
+import { Sidebar, type SidebarLien } from "@/components/layout/Sidebar";
+import { ChangerAssoServeur } from "@/features/structure/components/ChangerAsso";
+import { assoCourante, ROLES } from "@/features/structure/mes-structures";
+import { compteurs } from "@/lib/compteurs";
+import { etatModules, moduleVisible } from "@/lib/modules";
+import { lireMoi, nomAffiche } from "@/lib/moi";
+import { structureCourante } from "@/lib/session";
 
-const ITEMS_BASE: (TopBarItem & { module?: string })[] = [
-  { href: "/tableau-de-bord", label: "Tableau de bord" },
-  { href: "/agenda", label: "Agenda", module: "planning" },
-  { href: "/dispos", label: "Disponibilités", module: "planning" },
-  { href: "/taches", label: "Tâches", module: "planning" },
-  { href: "/stock", label: "Stock", module: "stock" },
-  { href: "/messagerie", label: "Messagerie", module: "messagerie" },
+type Lien = SidebarLien & { module?: string };
+
+// Maquette B-Tableau. « Disponibilités » est ajouté sous Agenda : la maquette bureau n'y donne pas accès.
+const LIENS: Lien[] = [
+  { href: "/tableau-de-bord", label: "Accueil", icone: "accueil", prefixes: ["/notifications", "/personnaliser"] },
+  { href: "/agenda", label: "Agenda", icone: "agenda", module: "planning", prefixes: ["/taches"] },
+  { href: "/dispos", label: "Disponibilités", icone: "dispos", module: "planning" },
+  { href: "/benevoles", label: "Bénévoles", icone: "benevoles", prefixes: ["/groupes"] },
+  { href: "/messagerie", label: "Messagerie", icone: "messagerie", module: "messagerie" },
+  { href: "/rappels", label: "Rappels", icone: "rappels", module: "echeances" },
+  { href: "/stock", label: "Stock", icone: "stock", module: "stock" },
+  { href: "/materiel", label: "Matériel", icone: "materiel", module: "materiel" },
+  { href: "/documents", label: "Documents", icone: "documents" },
 ];
 
-// menu : réservé au menu utilisateur (avatar, déconnexion...), à poser quand il existera.
+const REGLAGES: Lien[] = [
+  { href: "/modules", label: "Modules", icone: "modules" },
+  { href: "/importer", label: "Importer", icone: "importer" },
+];
+
 export default async function BureauLayout({ children }: { children: ReactNode }) {
-  const structureId = await structureCourante();
-  if (!structureId) {
+  if (!(await structureCourante())) {
     redirect("/choisir-structure");
   }
 
-  const [structure, dirigeant, modules] = await Promise.all([
-    apiFetch<{ nom: string }>("/structure", { jeton: await jetonAcces(), structureId }),
-    estDirigeant(),
-    modulesActifs(),
+  const [{ courante }, modules, moi, nonLus] = await Promise.all([
+    assoCourante(),
+    etatModules(),
+    lireMoi(),
+    compteurs(),
   ]);
-  const items = ITEMS_BASE.filter((i) => !i.module || modules.has(i.module));
-  const ITEMS = dirigeant && modules.has("planning") ? [...items, { href: "/groupes", label: "Groupes" }] : items;
+  const encadrant = courante?.role_code === "dirigeant" || courante?.role_code === "responsable";
+  const visibles = (l: Lien[]) => l.filter((i) => moduleVisible(modules, i.module));
+  const liens = visibles(LIENS).map((l) => (l.href === "/messagerie" ? { ...l, pastille: nonLus.messages } : l));
 
   return (
-    <BureauShell structure={structure.nom} items={ITEMS} menu={null}>
+    <BureauShell
+      navigation={
+        <Sidebar
+          selecteur={<ChangerAssoServeur variante="bureau" />}
+          liens={liens}
+          reglages={encadrant ? visibles(REGLAGES) : []}
+          personne={{ nom: nomAffiche(moi), role: courante ? (ROLES[courante.role_code] ?? courante.role_code) : "" }}
+        />
+      }
+    >
+      <TempsReel />
       {children}
     </BureauShell>
   );

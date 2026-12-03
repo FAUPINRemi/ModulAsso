@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
-import { Logo } from "@/components/ui/Logo";
 
+// Écrans hors asso (Bienvenue, Connexion, Créer, Choisir, Aucune asso) : une colonne blanche
+// pleine hauteur, comme les maquettes M-*. Sur ordinateur, la même colonne au centre.
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main id="contenu" className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
-      <div className="text-center">
-        <Logo className="text-5xl" />
-      </div>
+    <main id="contenu" className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-card">
       {children}
     </main>
   );

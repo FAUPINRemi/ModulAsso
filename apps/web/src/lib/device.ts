@@ -27,8 +27,7 @@ export function toMobilePath(pathname: string): string {
 
 // Pages qui n'existent que sur mobile : on renvoie vers la plus proche côté bureau.
 const MOBILE_ONLY: Record<string, string> = {
-  "/dispos": "/agenda",
-  "/taches": "/agenda",
+  "/taches": "/agenda?vue=taches",
   "/plus": DESKTOP_HOME,
 };
 

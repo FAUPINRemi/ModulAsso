@@ -1,0 +1,1 @@
+export { InviterBenevole } from "./InviterBenevole";

@@ -1,0 +1,1 @@
+export { FicheEvenement } from "./FicheEvenement";

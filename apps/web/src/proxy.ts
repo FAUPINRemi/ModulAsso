@@ -15,8 +15,9 @@ export function proxy(request: NextRequest) {
 
   const redirectTo = (path: string) => {
     const url = request.nextUrl.clone();
-    url.pathname = path;
-    url.search = "";
+    const [chemin = "/", requete] = path.split("?");
+    url.pathname = chemin;
+    url.search = requete ? `?${requete}` : "";
     return NextResponse.redirect(url);
   };
 
@@ -24,13 +25,18 @@ export function proxy(request: NextRequest) {
   // Sans session, "/" affiche l'écran Bienvenue (app/page.tsx).
   if (!hasSession) return pathname === "/" ? NextResponse.next() : redirectTo("/connexion");
 
+  // La console de l'équipe (/admin) est la même sur téléphone et ordinateur.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return NextResponse.next();
+
   const vue = pickVue({
     cookie: request.cookies.get(VUE_COOKIE)?.value,
     chMobile: request.headers.get("sec-ch-ua-mobile"),
     userAgent: request.headers.get("user-agent"),
   });
-  if (vue === "mobile" && !isMobilePath(pathname)) return redirectTo(toMobilePath(pathname));
-  if (vue === "bureau" && isMobilePath(pathname)) return redirectTo(toDesktopPath(pathname));
+  // Le changement de vue garde la requête (?vue=taches) sauf si la page cible en impose une.
+  const avecRequete = (cible: string) => (cible.includes("?") ? cible : cible + request.nextUrl.search);
+  if (vue === "mobile" && !isMobilePath(pathname)) return redirectTo(avecRequete(toMobilePath(pathname)));
+  if (vue === "bureau" && isMobilePath(pathname)) return redirectTo(avecRequete(toDesktopPath(pathname)));
   return NextResponse.next();
 }
 
