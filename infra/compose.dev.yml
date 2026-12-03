@@ -2,12 +2,14 @@ services:
   api:
     environment:
       APP_ENV: dev
+      APP_BUILD_DIR: /tmp/symfony/build
       MAILER_HOST: mailpit
       MAILER_PORT: "1025"
 
   worker:
     environment:
       APP_ENV: dev
+      APP_BUILD_DIR: /tmp/symfony/build
       MAILER_HOST: mailpit
       MAILER_PORT: "1025"
 

@@ -6,7 +6,7 @@ import { isMobilePath, pickVue, toDesktopPath, toMobilePath } from "@/lib/device
 // Il fait deux choses : demander une session, puis choisir la vue bureau ou mobile.
 // Le vrai contrôle des droits reste dans l'API (jeton, rôle, module actif).
 
-const PUBLIC_PREFIXES = ["/connexion", "/inscription", "/invitation", "/creer-mon-asso"];
+const PUBLIC_PREFIXES = ["/connexion", "/inscription", "/invitation", "/auth", "/creer-mon-asso"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

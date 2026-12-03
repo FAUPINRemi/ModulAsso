@@ -1,0 +1,1 @@
+export { TachesWidget } from "./TachesWidget";

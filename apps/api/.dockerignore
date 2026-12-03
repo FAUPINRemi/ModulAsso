@@ -1,0 +1,13 @@
+.env
+.env.*
+.editorconfig
+.gitignore
+.dockerignore
+.phpunit.cache
+Dockerfile
+phpunit.dist.xml
+phpunit.xml
+tests
+tests-acces.sh
+var
+vendor

@@ -23,7 +23,11 @@ use Symfony\Component\HttpKernel\KernelEvents;
 class AuthentificationListener
 {
     /** Routes accessibles sans jeton. */
-    private const ROUTES_PUBLIQUES = ['sante', 'auth_connexion', 'auth_rafraichissement', 'auth_deconnexion', 'demande_structure_creer'];
+    private const ROUTES_PUBLIQUES = [
+        'sante', 'auth_connexion', 'auth_rafraichissement', 'auth_deconnexion',
+        'auth_externe_liste', 'auth_externe_autorisation', 'auth_externe_connexion',
+        'demande_structure_creer',
+    ];
     private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
     private bool $transactionOuverte = false;
