@@ -1,17 +1,18 @@
 "use client";
 
-import { CalendarDays, CheckSquare, Home, MoreHorizontal, UserCheck, type LucideIcon } from "lucide-react";
+import { Boxes, CalendarDays, CheckSquare, Home, MoreHorizontal, UserCheck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/lib/cx";
 
-export type NavIcon = "home" | "calendar" | "dispos" | "taches" | "plus";
+export type NavIcon = "home" | "calendar" | "dispos" | "taches" | "stock" | "plus";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   home: Home,
   calendar: CalendarDays,
   dispos: UserCheck,
   taches: CheckSquare,
+  stock: Boxes,
   plus: MoreHorizontal,
 };
 
