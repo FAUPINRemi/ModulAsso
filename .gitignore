@@ -28,5 +28,7 @@ apps/api/var/
 Thumbs.db
 next-env.d.ts
 
+graphify-out
+
 
 CLAUDE.md
