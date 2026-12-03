@@ -1,5 +1,8 @@
 doctrine:
     dbal:
+        # Pas de dbname_suffix en test : il faudrait créer une base "modulasso_test"
+        # que modulasso_owner n'a pas le droit de créer. On teste sur "modulasso"
+        # elle-même, recréée à chaque run (voir apps/api/tests-acces.sh).
         driver: pdo_pgsql
         host: '%env(DATABASE_HOST)%'
         port: '%env(int:DATABASE_PORT)%'
@@ -22,12 +25,6 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
-
-when@test:
-    doctrine:
-        dbal:
-            # "TEST_TOKEN" is typically set by ParaTest
-            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
 
 when@prod:
     doctrine:
