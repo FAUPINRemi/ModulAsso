@@ -10,13 +10,14 @@ export class ApiError extends Error {
 /** Seul endroit qui construit une URL vers l'API : les appels passent par ici. */
 export async function apiFetch<T>(
   chemin: string,
-  options: { methode?: string; corps?: unknown; jeton?: string } = {},
+  options: { methode?: string; corps?: unknown; jeton?: string; structureId?: string } = {},
 ): Promise<T> {
   const reponse = await fetch(`${config.apiUrl}${chemin}`, {
     method: options.methode ?? "GET",
     headers: {
       "Content-Type": "application/json",
       ...(options.jeton ? { Authorization: `Bearer ${options.jeton}` } : {}),
+      ...(options.structureId ? { "X-Structure": options.structureId } : {}),
     },
     body: options.corps !== undefined ? JSON.stringify(options.corps) : undefined,
     cache: "no-store",

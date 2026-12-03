@@ -71,14 +71,20 @@ INSERT INTO utilisateur (id, email, mot_de_passe_hash) VALUES
 INSERT INTO role (id, code, libelle) VALUES
   ('00000000-0000-0000-0000-000000000001', 'dirigeant', 'Dirigeant'),
   ('00000000-0000-0000-0000-000000000002', 'benevole', 'Bénévole');
-INSERT INTO module (id, code, nom, version) VALUES ('00000000-0000-0000-0000-0000000000a1', 'messagerie', 'Messagerie', '1.0');
+INSERT INTO module (id, code, nom, version) VALUES
+  ('00000000-0000-0000-0000-0000000000a1', 'messagerie', 'Messagerie', '1.0'),
+  ('00000000-0000-0000-0000-0000000000a2', 'planning', 'Planning', '1.0');
 INSERT INTO structure (id, nom, type, statut) VALUES
   ('00000000-0000-0000-0000-00000000a001', 'Structure module actif', 'association', 'active'),
   ('00000000-0000-0000-0000-00000000b001', 'Structure module inactif', 'association', 'active'),
   ('00000000-0000-0000-0000-00000000c001', 'Structure sans adhesion', 'association', 'active');
+-- planning actif sur a001 et b001 (deux structures actives pour tester l'isolation entre
+-- elles) ; messagerie reste actif seulement sur a001, inactif sur b001.
 INSERT INTO structure_module (structure_id, module_id, actif) VALUES
   ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a1', true),
-  ('00000000-0000-0000-0000-00000000b001', '00000000-0000-0000-0000-0000000000a1', false);
+  ('00000000-0000-0000-0000-00000000b001', '00000000-0000-0000-0000-0000000000a1', false),
+  ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a2', true),
+  ('00000000-0000-0000-0000-00000000b001', '00000000-0000-0000-0000-0000000000a2', true);
 INSERT INTO membre (id, structure_id, utilisateur_id, role_id) VALUES
   ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-00000000a001',
    '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-000000000001'),
