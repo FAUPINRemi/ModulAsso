@@ -1,0 +1,70 @@
+# E-mail, SMS et push : RabbitMQ, exchange "envois" et files de infra/rabbitmq/definitions.json.
+# Imports, purges et échéances : PostgreSQL, file "interne" (table messenger_messages, migration 13).
+# auto_setup: false partout : les files et la table existent déjà, et modulasso_app ne crée rien.
+# Chaque transport a sa file d'erreur. Le worker (infra/compose.yml) consomme email, sms, notification, interne.
+
+when@dev: &reel
+    framework:
+        messenger:
+            transports:
+                email:
+                    dsn: &amqp 'amqp://%env(RABBITMQ_USER)%:%env(urlencode:trim:file:RABBITMQ_PASSWORD_FILE)%@%env(RABBITMQ_HOST)%:%env(RABBITMQ_PORT)%/%env(RABBITMQ_VHOST)%'
+                    failure_transport: email_erreur
+                    options:
+                        auto_setup: false
+                        exchange: { name: envois, type: direct, default_publish_routing_key: email }
+                        queues: { email: { binding_keys: [email], arguments: { x-queue-type: quorum } } }
+                email_erreur:
+                    dsn: *amqp
+                    options:
+                        auto_setup: false
+                        exchange: { name: envois, type: direct, default_publish_routing_key: email-error }
+                        queues: { email-error: { binding_keys: [email-error], arguments: { x-queue-type: quorum } } }
+
+                sms:
+                    dsn: *amqp
+                    failure_transport: sms_erreur
+                    options:
+                        auto_setup: false
+                        exchange: { name: envois, type: direct, default_publish_routing_key: sms }
+                        queues: { sms: { binding_keys: [sms], arguments: { x-queue-type: quorum } } }
+                sms_erreur:
+                    dsn: *amqp
+                    options:
+                        auto_setup: false
+                        exchange: { name: envois, type: direct, default_publish_routing_key: sms-error }
+                        queues: { sms-error: { binding_keys: [sms-error], arguments: { x-queue-type: quorum } } }
+
+                notification:
+                    dsn: *amqp
+                    failure_transport: notification_erreur
+                    options:
+                        auto_setup: false
+                        exchange: { name: envois, type: direct, default_publish_routing_key: notification }
+                        queues: { notification: { binding_keys: [notification], arguments: { x-queue-type: quorum } } }
+                notification_erreur:
+                    dsn: *amqp
+                    options:
+                        auto_setup: false
+                        exchange: { name: envois, type: direct, default_publish_routing_key: notification-error }
+                        queues: { notification-error: { binding_keys: [notification-error], arguments: { x-queue-type: quorum } } }
+
+                # use_notify: false : sans le trigger LISTEN/NOTIFY, le worker interroge la table chaque seconde.
+                interne:
+                    dsn: 'doctrine://default?queue_name=interne'
+                    failure_transport: interne_erreur
+                    options: { auto_setup: false, use_notify: false }
+                interne_erreur:
+                    dsn: 'doctrine://default?queue_name=interne_erreur'
+                    options: { auto_setup: false, use_notify: false }
+
+when@prod: *reel
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                email: 'in-memory://'
+                sms: 'in-memory://'
+                notification: 'in-memory://'
+                interne: 'in-memory://'
