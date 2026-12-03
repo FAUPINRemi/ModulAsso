@@ -56,6 +56,16 @@ class AuthentificationListener
             throw new UnauthorizedHttpException('Bearer', 'Jeton invalide ou expiré.');
         }
 
+        // Un compte supprimé (RGPD) perd l'accès dès cette requête, sans attendre
+        // l'expiration du jeton d'accès (jusqu'à 15 min sinon).
+        $existe = $this->connexion->fetchOne(
+            'SELECT 1 FROM utilisateur WHERE id = :id AND supprime_le IS NULL',
+            ['id' => $donnees['sub']],
+        );
+        if (!$existe) {
+            throw new UnauthorizedHttpException('Bearer', 'Compte supprimé.');
+        }
+
         $this->connexion->beginTransaction();
         $this->transactionOuverte = true;
         $this->connexion->executeStatement(sprintf(
