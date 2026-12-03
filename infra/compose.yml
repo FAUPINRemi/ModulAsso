@@ -22,6 +22,7 @@ x-api: &api
     RABBITMQ_PORT: "5672"
     RABBITMQ_VHOST: modulasso
     RABBITMQ_USER: modulasso
+    RABBITMQ_PASSWORD_FILE: /run/secrets/rabbitmq_password
     GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     GOOGLE_CLIENT_SECRET_FILE: /run/secrets/google_client_secret
     APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
