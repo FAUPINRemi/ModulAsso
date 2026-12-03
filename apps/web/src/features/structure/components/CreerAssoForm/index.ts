@@ -1,0 +1,1 @@
+export { CreerAssoForm } from "./CreerAssoForm";

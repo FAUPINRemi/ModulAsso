@@ -1,9 +1,18 @@
+import AuthLayout from "@/app/(auth)/layout";
+import { Bienvenue } from "@/features/structure/components/Bienvenue";
+import { jetonAcces, structureCourante } from "@/lib/session";
 import { redirect } from "next/navigation";
-import { structureCourante } from "@/lib/session";
 
-// Le proxy a déjà renvoyé les non connectés vers /connexion et la vue mobile vers /m :
-// arriver ici, c'est forcément un bureau connecté. Reste à vérifier qu'une structure a
-// été choisie (en-tête X-Structure de tous les appels API suivants).
+// Sans session, le proxy laisse passer "/" : c'est l'écran Bienvenue.
+// Connecté en bureau (le mobile est déjà parti vers /m), reste à vérifier qu'une structure
+// a été choisie (en-tête X-Structure de tous les appels API suivants).
 export default async function Home() {
+  if (!(await jetonAcces())) {
+    return (
+      <AuthLayout>
+        <Bienvenue />
+      </AuthLayout>
+    );
+  }
   redirect((await structureCourante()) ? "/tableau-de-bord" : "/choisir-structure");
 }
