@@ -68,35 +68,34 @@ INSERT INTO utilisateur (id, email, mot_de_passe_hash) VALUES
    '$2y$12$MkBq2oYOK.Re16cINEuSXebfbxAYKFWST3GTTCZOs6G2PEP4iFkti'),
   ('00000000-0000-0000-0000-0000000000c3', 'a-supprimer@alveo.local',
    '$2y$12$MkBq2oYOK.Re16cINEuSXebfbxAYKFWST3GTTCZOs6G2PEP4iFkti');
-INSERT INTO role (id, code, libelle) VALUES
-  ('00000000-0000-0000-0000-000000000001', 'dirigeant', 'Dirigeant'),
-  ('00000000-0000-0000-0000-000000000002', 'benevole', 'Bénévole');
-INSERT INTO module (id, code, nom, version) VALUES
-  ('00000000-0000-0000-0000-0000000000a1', 'messagerie', 'Messagerie', '1.0'),
-  ('00000000-0000-0000-0000-0000000000a2', 'planning', 'Planning', '1.0'),
-  ('00000000-0000-0000-0000-0000000000a3', 'stock', 'Stock', '1.0');
+-- role et module viennent déjà du catalogue (14_catalogue.sql), avec leurs propres id :
+-- on les retrouve par code plutôt que d'en réinsérer (collision sur la contrainte "code").
 INSERT INTO structure (id, nom, type, statut) VALUES
   ('00000000-0000-0000-0000-00000000a001', 'Structure module actif', 'association', 'active'),
   ('00000000-0000-0000-0000-00000000b001', 'Structure module inactif', 'association', 'active'),
   ('00000000-0000-0000-0000-00000000c001', 'Structure sans adhesion', 'association', 'active');
 -- planning actif sur a001 et b001 (deux structures actives pour tester l'isolation entre
 -- elles) ; messagerie reste actif seulement sur a001, inactif sur b001.
-INSERT INTO structure_module (structure_id, module_id, actif) VALUES
-  ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a1', true),
-  ('00000000-0000-0000-0000-00000000b001', '00000000-0000-0000-0000-0000000000a1', false),
-  ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a2', true),
-  ('00000000-0000-0000-0000-00000000b001', '00000000-0000-0000-0000-0000000000a2', true),
-  ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a3', true),
-  ('00000000-0000-0000-0000-00000000b001', '00000000-0000-0000-0000-0000000000a3', true);
-INSERT INTO membre (id, structure_id, utilisateur_id, role_id) VALUES
-  ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-00000000a001',
-   '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-000000000001'),
-  ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-00000000b001',
-   '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-000000000001'),
-  ('00000000-0000-0000-0000-0000000000d3', '00000000-0000-0000-0000-00000000a001',
-   '00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-000000000002');
+INSERT INTO structure_module (structure_id, module_id, actif)
+  SELECT '00000000-0000-0000-0000-00000000a001'::uuid, id, true FROM module WHERE code = 'messagerie'
+  UNION ALL SELECT '00000000-0000-0000-0000-00000000b001'::uuid, id, false FROM module WHERE code = 'messagerie'
+  UNION ALL SELECT '00000000-0000-0000-0000-00000000a001'::uuid, id, true FROM module WHERE code = 'planning'
+  UNION ALL SELECT '00000000-0000-0000-0000-00000000b001'::uuid, id, true FROM module WHERE code = 'planning'
+  UNION ALL SELECT '00000000-0000-0000-0000-00000000a001'::uuid, id, true FROM module WHERE code = 'stock'
+  UNION ALL SELECT '00000000-0000-0000-0000-00000000b001'::uuid, id, true FROM module WHERE code = 'stock';
+INSERT INTO membre (id, structure_id, utilisateur_id, role_id)
+  SELECT '00000000-0000-0000-0000-0000000000d1'::uuid, '00000000-0000-0000-0000-00000000a001'::uuid,
+         '00000000-0000-0000-0000-0000000000c1'::uuid, id FROM role WHERE code = 'dirigeant'
+  UNION ALL SELECT '00000000-0000-0000-0000-0000000000d2'::uuid, '00000000-0000-0000-0000-00000000b001'::uuid,
+         '00000000-0000-0000-0000-0000000000c1'::uuid, id FROM role WHERE code = 'dirigeant'
+  UNION ALL SELECT '00000000-0000-0000-0000-0000000000d3'::uuid, '00000000-0000-0000-0000-00000000a001'::uuid,
+         '00000000-0000-0000-0000-0000000000c2'::uuid, id FROM role WHERE code = 'benevole';
 SQL
 
 echo "exécution des tests..."
 exec_app rm -rf var/cache
-exec_app php bin/phpunit tests/Integration
+exec_app php bin/phpunit tests/Integration --exclude-group owner
+
+echo "exécution des tests qui ont besoin de modulasso_owner (journal)..."
+exec_owner rm -rf var/cache
+exec_owner php bin/phpunit --group owner
