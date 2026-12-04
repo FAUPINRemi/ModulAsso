@@ -68,3 +68,9 @@ when@test:
                 sms: 'in-memory://'
                 notification: 'in-memory://'
                 interne: 'in-memory://'
+
+# Routage des messages de l'application (tous environnements ; en test, "interne" est en mémoire).
+framework:
+    messenger:
+        routing:
+            App\Message\SynchroAgendaGoogle: interne

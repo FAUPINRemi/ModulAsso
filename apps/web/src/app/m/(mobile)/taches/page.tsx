@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { TachesListe } from "@/features/planning/components/TachesListe";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Tâches" };
-
+// Les tâches sont maintenant l'onglet « Mes tâches » de l'agenda (maquette M-Agenda).
 export default function TachesMobilePage() {
-  return <TachesListe />;
+  redirect("/m/agenda?vue=taches");
 }

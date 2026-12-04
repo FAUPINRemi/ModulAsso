@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ConversationsListe } from "@/features/messagerie/components/ConversationsListe";
+import { MessagesMobile } from "@/features/messagerie/components/MessagerieMobile";
 
-export const metadata: Metadata = { title: "Messagerie" };
+export const metadata: Metadata = { title: "Messages" };
 
-export default function MessagerieMobilePage() {
-  return <ConversationsListe />;
+export default function MessagesPage() {
+  return <MessagesMobile />;
 }

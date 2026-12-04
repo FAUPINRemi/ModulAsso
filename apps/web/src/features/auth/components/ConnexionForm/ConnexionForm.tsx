@@ -20,7 +20,7 @@ export function ConnexionForm() {
       <FormField label="Mot de passe" error={etat.erreur}>
         {(field) => <PasswordInput {...field} name="mot_de_passe" autoComplete="current-password" required />}
       </FormField>
-      <Button type="submit" full loading={enCours}>
+      <Button type="submit" size="lg" full loading={enCours}>
         Se connecter
       </Button>
     </form>

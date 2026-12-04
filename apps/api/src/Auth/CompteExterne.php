@@ -19,7 +19,7 @@ class CompteExterne
     ) {
     }
 
-    /** @param array{identifiant: string, email: string, email_verifie: bool} $identite */
+    /** @param array{identifiant: string, email: string, email_verifie: bool, prenom?: ?string, nom?: ?string} $identite */
     public function utilisateurPour(string $fournisseur, array $identite, ?string $prenom, ?string $nom): string
     {
         return $this->connexion->transactional(function () use ($fournisseur, $identite, $prenom, $nom): string {
@@ -29,6 +29,8 @@ class CompteExterne
                 ['fournisseur' => $fournisseur, 'identifiant' => $identite['identifiant']],
             );
             if ($lie !== false) {
+                $this->completerNom($lie, $prenom, $nom);
+
                 return $lie;
             }
 
@@ -51,6 +53,10 @@ class CompteExterne
                 ],
             );
 
+            if ($existant !== false) {
+                $this->completerNom($existant, $prenom, $nom);
+            }
+
             $this->connexion->executeStatement(
                 'INSERT INTO connexion_externe (utilisateur_id, fournisseur, identifiant_fournisseur)
                  VALUES (:utilisateur, :fournisseur, :identifiant)',
@@ -59,6 +65,16 @@ class CompteExterne
 
             return $utilisateurId;
         });
+    }
+
+    /** Remplit le prénom et le nom seulement s'ils sont vides : on n'écrase jamais ce que la personne a saisi. */
+    private function completerNom(string $utilisateurId, ?string $prenom, ?string $nom): void
+    {
+        $this->connexion->executeStatement(
+            'UPDATE utilisateur SET prenom = COALESCE(prenom, :prenom), nom = COALESCE(nom, :nom)
+              WHERE id = :id AND (prenom IS NULL OR nom IS NULL)',
+            ['id' => $utilisateurId, 'prenom' => $this->court($prenom), 'nom' => $this->court($nom)],
+        );
     }
 
     private function court(?string $texte): ?string

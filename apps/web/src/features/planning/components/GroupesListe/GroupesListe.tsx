@@ -11,7 +11,7 @@ import { jetonAcces, structureCourante } from "@/lib/session";
 type Groupe = { id: string; nom: string; description: string | null; membres: number };
 
 /** Groupes de membres de la structure. Réservé au dirigeant. */
-export async function GroupesListe() {
+export async function GroupesListe({ sansEnTete = false }: { sansEnTete?: boolean } = {}) {
   const groupes = await apiFetch<Groupe[]>("/groupes", {
     jeton: await jetonAcces(),
     structureId: await structureCourante(),
@@ -19,7 +19,7 @@ export async function GroupesListe() {
 
   return (
     <>
-      <PageHeader title="Groupes" subtitle="Organise les membres par équipe." />
+      {!sansEnTete && <PageHeader title="Groupes" subtitle="Organise les membres par équipe." />}
 
       <Card className="mb-4">
         <form action={creerGroupeAction} className="flex items-end gap-2">

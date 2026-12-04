@@ -18,7 +18,7 @@ export function Switch({ checked, onChange, label, disabled }: SwitchProps) {
       onClick={() => onChange(!checked)}
       className={cx(
         "relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50",
-        checked ? "bg-brand-600" : "bg-[#b9c4bd]",
+        checked ? "bg-brand-600" : "bg-line-strong",
       )}
     >
       <span

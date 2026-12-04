@@ -22,6 +22,7 @@ vi.mock("@/lib/session", () => ({
   jetonRafraichissement: jetonRafraichissementMock,
 }));
 vi.mock("next/navigation", () => ({ redirect: redirectMock }));
+vi.mock("@/features/invitations/attente", () => ({ suiteApresConnexion: async () => "/" }));
 
 import { ApiError } from "@/lib/api";
 import { connecterAction, deconnecterAction } from "./actions";

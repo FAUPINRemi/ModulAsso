@@ -7,7 +7,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800",
-  secondary: "bg-card text-ink border border-line hover:bg-brand-50 active:bg-brand-100",
+  secondary: "bg-card text-ink border border-line-strong hover:bg-brand-50 active:bg-brand-100",
   ghost: "text-ink hover:bg-brand-50 active:bg-brand-100",
   danger: "bg-danger-strong text-white hover:bg-[#7f261b]",
   accent: "bg-accent text-white hover:bg-[#46290d]",
@@ -21,7 +21,7 @@ const sizes: Record<ButtonSize, string> = {
 
 export function buttonClasses(variant: ButtonVariant, size: ButtonSize, full?: boolean, extra?: string) {
   return cx(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-colors",
     "disabled:cursor-not-allowed disabled:opacity-50",
     variants[variant],
     sizes[size],

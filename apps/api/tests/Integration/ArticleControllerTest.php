@@ -69,6 +69,29 @@ class ArticleControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(204);
     }
 
+    public function testPlusEtMoinsOuvertsAuxMembres(): void
+    {
+        $client = static::createClient();
+        $dirigeant = $this->enTetes($client, self::DIRIGEANT_EMAIL, self::STRUCTURE_A);
+        $client->request('POST', '/articles', server: $dirigeant, content: json_encode(['nom' => 'Litière', 'unite' => 'sacs', 'seuil_alerte' => 1]));
+        $id = json_decode($client->getResponse()->getContent(), true)['id'];
+
+        $benevole = $this->enTetes($client, self::BENEVOLE_EMAIL, self::STRUCTURE_A);
+        $client->request('POST', "/articles/$id/ajuster", server: $benevole, content: json_encode(['sens' => 'moins']));
+        $this->assertResponseStatusCodeSame(400);
+
+        $client->request('POST', "/articles/$id/ajuster", server: $benevole, content: json_encode(['sens' => 'plus']));
+        $client->request('POST', "/articles/$id/ajuster", server: $benevole, content: json_encode(['sens' => 'plus']));
+        $this->assertEquals(2, json_decode($client->getResponse()->getContent(), true)['quantite']);
+
+        $client->request('POST', "/articles/$id/ajuster", server: $benevole, content: json_encode(['sens' => 'moins']));
+        $this->assertResponseIsSuccessful();
+        $this->assertEquals(1, json_decode($client->getResponse()->getContent(), true)['quantite']);
+
+        $client->request('POST', "/articles/$id/ajuster", server: $benevole, content: json_encode(['sens' => 'beaucoup']));
+        $this->assertResponseStatusCodeSame(400);
+    }
+
     public function testBenevoleNePeutPasCreer(): void
     {
         $client = static::createClient();

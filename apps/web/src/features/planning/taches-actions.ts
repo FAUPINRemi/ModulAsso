@@ -5,8 +5,10 @@ import { apiFetch } from "@/lib/api";
 import { jetonAcces, structureCourante } from "@/lib/session";
 
 function revalider(): void {
-  revalidatePath("/taches");
-  revalidatePath("/m/taches");
+  revalidatePath("/agenda");
+  revalidatePath("/m/agenda");
+  revalidatePath("/tableau-de-bord");
+  revalidatePath("/m");
 }
 
 export async function creerTacheAction(donnees: FormData): Promise<void> {

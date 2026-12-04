@@ -6,7 +6,7 @@ import { fieldClasses } from "../Input";
 export function Select({ className, children, ...rest }: ComponentProps<"select">) {
   return (
     <div className="relative">
-      <select className={cx(fieldClasses, "appearance-none border-line pr-10", className)} {...rest}>
+      <select className={cx(fieldClasses, "appearance-none border-line-strong pr-10", className)} {...rest}>
         {children}
       </select>
       <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" aria-hidden />

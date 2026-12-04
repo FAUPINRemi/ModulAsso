@@ -1,34 +1,23 @@
-import { WidgetGrid, type Widget } from "@/components/dashboard/WidgetGrid";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { DeconnexionBouton } from "@/features/auth/components/DeconnexionBouton";
-import { MessagerieWidget } from "@/features/dashboard/components/MessagerieWidget";
-import { StockWidget } from "@/features/dashboard/components/StockWidget";
-import { TachesWidget } from "@/features/dashboard/components/TachesWidget";
-import { apiFetch } from "@/lib/api";
+import { AccueilBenevole } from "@/features/accueil/components/AccueilBenevole";
+import { AccueilDirigeant } from "@/features/accueil/components/AccueilDirigeant";
+import { mesStructures } from "@/features/structure/mes-structures";
 import { modulesActifs } from "@/lib/modules";
-import { jetonAcces } from "@/lib/session";
+import { structureCourante } from "@/lib/session";
 
-type Profil = { email: string; nom: string | null; prenom: string | null };
-
-/** Tableau de bord : un widget par module actif. */
+/**
+ * Accueil selon le rôle dans l'asso courante (maquettes Main et M-Dirigeant) :
+ * un bénévole voit ce qui le concerne, un dirigeant ou un responsable ce qui demande une décision.
+ * Le rôle ne sert qu'à l'affichage : l'API revérifie les droits de chaque action.
+ */
 export async function TableauDeBord() {
-  const jeton = await jetonAcces();
-  const [profil, modules] = await Promise.all([apiFetch<Profil>("/moi", { jeton }), modulesActifs()]);
-  const nom = [profil.prenom, profil.nom].filter(Boolean).join(" ") || profil.email;
-
-  const widgets: Widget[] = [];
-  if (modules.has("planning")) widgets.push({ id: "taches", title: "Tâches à faire", content: <TachesWidget /> });
-  if (modules.has("stock")) widgets.push({ id: "stock", title: "Alertes de stock", content: <StockWidget /> });
-  if (modules.has("messagerie")) widgets.push({ id: "messagerie", title: "Derniers messages", content: <MessagerieWidget /> });
+  const [structures, modules, id] = await Promise.all([mesStructures(), modulesActifs(), structureCourante()]);
+  const asso = structures.find((s) => s.id === id);
+  const nomAsso = asso?.nom ?? "Mon association";
+  const encadrant = asso?.role_code === "dirigeant" || asso?.role_code === "responsable";
 
   return (
-    <>
-      <PageHeader title="Tableau de bord" subtitle={`Bonjour, ${nom}.`} actions={<DeconnexionBouton />} />
-      {widgets.length === 0 ? (
-        <p className="text-sm text-muted">Aucun module actif pour l'instant.</p>
-      ) : (
-        <WidgetGrid widgets={widgets} storageKey="tableau-de-bord" />
-      )}
-    </>
+    <div className="mx-auto w-full max-w-2xl">
+      {encadrant ? <AccueilDirigeant nomAsso={nomAsso} modules={modules} /> : <AccueilBenevole nomAsso={nomAsso} modules={modules} />}
+    </div>
   );
 }

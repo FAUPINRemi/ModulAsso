@@ -81,3 +81,28 @@ export async function creerMouvementAction(donnees: FormData): Promise<void> {
 
   revalider(articleId);
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type EtatAjustement = { erreur?: string };
+
+/** Boutons + et − de la page Stock. Ouvert à tout membre. */
+export async function ajusterStockAction(_etat: EtatAjustement, donnees: FormData): Promise<EtatAjustement> {
+  const articleId = String(donnees.get("article_id") ?? "");
+  const sens = String(donnees.get("sens") ?? "");
+  if (!UUID.test(articleId) || !["plus", "moins"].includes(sens)) return { erreur: "Produit inconnu." };
+  try {
+    await apiFetch(`/articles/${articleId}/ajuster`, {
+      methode: "POST",
+      corps: { sens },
+      jeton: await jetonAcces(),
+      structureId: await structureCourante(),
+    });
+  } catch {
+    return { erreur: sens === "moins" ? "Il n'en reste plus." : "La quantité n'a pas changé. Réessayez." };
+  }
+  revalider(articleId);
+  revalidatePath("/tableau-de-bord");
+  revalidatePath("/m");
+  return {};
+}

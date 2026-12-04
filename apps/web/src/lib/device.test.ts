@@ -35,7 +35,8 @@ describe("chemins", () => {
     expect(toMobilePath("/tableau-de-bord")).toBe("/m");
     expect(toDesktopPath("/m/echeances")).toBe("/echeances");
     expect(toDesktopPath("/m")).toBe("/tableau-de-bord");
-    expect(toDesktopPath("/m/dispos")).toBe("/agenda");
+    expect(toDesktopPath("/m/dispos")).toBe("/dispos");
+    expect(toDesktopPath("/m/taches")).toBe("/agenda?vue=taches");
     expect(toDesktopPath("/m/plus")).toBe("/tableau-de-bord");
   });
 });

@@ -1,14 +1,6 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { GroupesListe } from "@/features/planning/components/GroupesListe";
-import { estDirigeant } from "@/lib/role";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Groupes" };
-
-export default async function GroupesPage() {
-  if (!(await estDirigeant())) {
-    notFound();
-  }
-
-  return <GroupesListe />;
+// Les groupes sont maintenant l'onglet « Équipes » de la page Bénévoles (maquette).
+export default function GroupesPage() {
+  redirect("/benevoles?vue=equipes");
 }

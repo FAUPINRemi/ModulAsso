@@ -136,6 +136,35 @@ services:
       resources:
         limits: { cpus: "1", memory: 512m }
 
+  realtime:
+    <<: *durci
+    build: ../apps/realtime
+    image: modulasso/realtime:local
+    environment:
+      PORT: "3001"
+      APP_SECRET_FILE: /run/secrets/app_secret
+      PUBLIC_URL: https://${MODULASSO_DOMAINE}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_VHOST: modulasso
+      RABBITMQ_USER: modulasso
+      RABBITMQ_PASSWORD_FILE: /run/secrets/rabbitmq_password
+    secrets: [app_secret, rabbitmq_password]
+    tmpfs: [/tmp]
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+    networks: [traefik, interne]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik
+      - traefik.http.routers.modulasso-realtime.rule=Host(`${MODULASSO_DOMAINE}`) && PathPrefix(`/socket.io`)
+      - traefik.http.routers.modulasso-realtime.entrypoints=websecure
+      - traefik.http.routers.modulasso-realtime.tls.certresolver=le
+      - traefik.http.routers.modulasso-realtime.middlewares=${MODULASSO_ACCES_WEB}
+      - traefik.http.services.modulasso-realtime.loadbalancer.server.port=3001
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256m }
 networks:
   traefik:
     external: true

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MarqueAlveo } from "@/components/ui/Logo";
 import { BoutonsExternes } from "@/features/auth/components/BoutonsExternes";
 import { ConnexionForm } from "@/features/auth/components/ConnexionForm";
 
@@ -16,9 +17,10 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
   const message = erreur ? ERREURS[erreur] : undefined;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-1 flex-col gap-5 px-6 pt-14 pb-6">
+      <MarqueAlveo />
       <div>
-        <h1 className="text-3xl font-bold leading-tight">Bonjour</h1>
+        <h1 className="text-[28px] font-bold leading-tight text-ink">Bonjour</h1>
         <p className="mt-1.5 text-muted">Connectez-vous pour retrouver votre association.</p>
       </div>
 
@@ -31,7 +33,7 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
       <BoutonsExternes />
       <ConnexionForm />
 
-      <p className="mt-4 text-center text-sm text-muted">
+      <p className="mt-auto text-center text-sm text-muted">
         Pas encore de compte ? Demandez un lien d&apos;invitation au bureau de votre asso.
       </p>
     </div>

@@ -1,0 +1,1 @@
+export { BoutonChoisirAsso } from "./BoutonChoisirAsso";

@@ -34,3 +34,9 @@ services:
             $appleTeamId: '%env(default::APPLE_TEAM_ID)%'
             $appleKeyId: '%env(default::APPLE_KEY_ID)%'
             $applePrivateKey: '%env(default::file:APPLE_PRIVATE_KEY_FILE)%'
+
+    # Google Agenda : même client OAuth que la connexion Google. Sans identifiant, la liaison est masquée.
+    App\Agenda\GoogleAgenda:
+        arguments:
+            $googleClientId: '%env(default::GOOGLE_CLIENT_ID)%'
+            $googleClientSecret: '%env(default::trim:file:GOOGLE_CLIENT_SECRET_FILE)%'

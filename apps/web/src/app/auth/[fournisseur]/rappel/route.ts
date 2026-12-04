@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { estFournisseur, terminer, type Fournisseur } from "@/features/auth/externe";
+import { suiteApresConnexion } from "@/features/invitations/attente";
 import { config } from "@/lib/config";
 
 type Contexte = { params: Promise<{ fournisseur: string }> };
@@ -27,7 +28,7 @@ async function finir(fournisseur: string, retour: Parameters<typeof terminer>[1]
   if (!estFournisseur(fournisseur)) return redirection("/connexion");
   const erreur = await terminer(fournisseur as Fournisseur, retour);
   // 303 : après un POST, le navigateur suit en GET.
-  return redirection(erreur ? `/connexion?erreur=${erreur}` : "/");
+  return redirection(erreur ? `/connexion?erreur=${erreur}` : await suiteApresConnexion());
 }
 
 function redirection(chemin: string) {
