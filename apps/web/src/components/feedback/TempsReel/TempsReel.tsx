@@ -13,7 +13,7 @@ type NotificationRecue = { id: string; titre: string; contenu: string | null; li
 
 /**
  * Connexion socket.io de la session (cookie httpOnly envoyé par le navigateur).
- * Un événement rafraîchit les données serveur (pastilles, listes) et le fil ouvert reçoit ses messages
+ * Un événement (message, conversation, notification, maj) rafraîchit les données serveur (pastilles, listes, agenda, stock) et le fil ouvert reçoit ses messages
  * par un CustomEvent. Une notification s'affiche quelques secondes en haut de l'écran.
  */
 export function TempsReel() {
@@ -45,6 +45,8 @@ export function TempsReel() {
       rafraichir();
     });
     socket.on("conversation", rafraichir);
+    // Une donnée de la structure a changé (événement, dispo, tâche, stock, groupe, membre...).
+    socket.on("maj", rafraichir);
     socket.on("notification", (n: NotificationRecue) => {
       setAnnonce(n);
       clearTimeout(minuteur.current);

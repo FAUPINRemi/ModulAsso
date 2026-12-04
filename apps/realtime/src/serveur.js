@@ -12,7 +12,8 @@ const SECRET = readFileSync(process.env.APP_SECRET_FILE ?? "/run/secrets/app_sec
 const ORIGINE = (process.env.PUBLIC_URL ?? "").replace(/\/$/, "");
 const COOKIE_SESSION = "alveo_session";
 const EXCHANGE = "temps_reel";
-const EVENEMENTS = new Set(["message", "notification", "conversation"]);
+// maj : une donnée de la structure a changé (événement, dispo, tâche, stock...), l'écran se rafraîchit.
+const EVENEMENTS = new Set(["message", "notification", "conversation", "maj"]);
 
 const http = createServer((requete, reponse) => {
   if (requete.url === "/sante") {
