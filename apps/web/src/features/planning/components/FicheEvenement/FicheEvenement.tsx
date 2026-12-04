@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { jourLong, plageHoraire } from "@/features/accueil/donnees";
 import { DiscussionEvenement } from "@/features/planning/components/DiscussionEvenement";
+import { APrevoir, type ElementAPrevoir } from "./APrevoir";
+import { Effectif } from "./Effectif";
 import { participerAction, supprimerEvenementAction } from "@/features/planning/actions";
 import { etatModules, moduleVisible } from "@/lib/modules";
 import { assoCourante } from "@/features/structure/mes-structures";
@@ -19,7 +21,11 @@ type Detail = {
   debut: string;
   fin: string;
   lieu_nom: string | null;
+  nb_personnes: number | null;
   ma_participation: string | null;
+  mon_membre_id: string | null;
+  disponibles_non_inscrits: number;
+  a_prevoir: ElementAPrevoir[];
   participants: { membre_id: string; statut: string; nom: string | null; prenom: string | null }[];
 };
 
@@ -32,7 +38,7 @@ async function lire(id: string): Promise<Detail> {
   }
 }
 
-/** Fiche événement : quand, où, qui vient. Je viens ou je ne peux pas. L'encadrant peut le supprimer. */
+/** Fiche événement (maquette M-Evenement) : quand, où, combien il en faut, qui vient, à prévoir, conversation. */
 export async function FicheEvenement({ id }: { id: string }) {
   const [e, { courante }, modules] = await Promise.all([lire(id), assoCourante(), etatModules()]);
   const encadrant = courante?.role_code === "dirigeant" || courante?.role_code === "responsable";
@@ -81,8 +87,14 @@ export async function FicheEvenement({ id }: { id: string }) {
           )}
         </form>
 
-        {moduleVisible(modules, "messagerie") && (
-          <DiscussionEvenement evenementId={e.id} />
+        {(e.nb_personnes !== null || encadrant) && (
+          <Effectif
+            evenementId={e.id}
+            inscrits={viennent.length}
+            nbPersonnes={e.nb_personnes}
+            disponibles={e.disponibles_non_inscrits}
+            encadrant={encadrant}
+          />
         )}
 
         <section className="rounded-2xl border border-line bg-card p-4">
@@ -104,6 +116,10 @@ export async function FicheEvenement({ id }: { id: string }) {
             </ul>
           )}
         </section>
+
+        <APrevoir evenementId={e.id} elements={e.a_prevoir} monMembreId={e.mon_membre_id} encadrant={encadrant} />
+
+        {moduleVisible(modules, "messagerie") && <DiscussionEvenement evenementId={e.id} />}
 
         {encadrant && (
           <form action={supprimerEvenementAction}>

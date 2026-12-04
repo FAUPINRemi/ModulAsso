@@ -9,6 +9,7 @@ export type Evenement = {
   fin: string;
   lieu_nom: string | null;
   inscrits: number | string;
+  nb_personnes?: number | null;
   ma_participation: "inscrit" | "desiste" | "present" | string | null;
 };
 export type Tache = { id: string; titre: string; echeance_le: string | null; faite_le: string | null; a_moi: boolean };

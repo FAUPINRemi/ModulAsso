@@ -53,7 +53,7 @@ export async function AgendaListe() {
                       ) : desiste ? (
                         <Badge tone="neutral" className="text-[13px] font-bold">Pas dispo</Badge>
                       ) : (
-                        <Badge tone="maybe" className="text-[13px] font-bold">{n === 0 ? "Personne d'inscrit" : `${n} inscrit${n > 1 ? "s" : ""}`}</Badge>
+                        <Badge tone="maybe" className="text-[13px] font-bold">{e.nb_personnes ? `${n} / ${e.nb_personnes}` : n === 0 ? "Personne d'inscrit" : `${n} inscrit${n > 1 ? "s" : ""}`}</Badge>
                       )}
                     </div>
                     <div>
