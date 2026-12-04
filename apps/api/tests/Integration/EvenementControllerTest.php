@@ -105,6 +105,63 @@ class EvenementControllerTest extends WebTestCase
         $this->assertSame('inscrit', $participants[0]['statut']);
     }
 
+    public function testNombreDePersonnesEtAPrevoirALaCreation(): void
+    {
+        $client = static::createClient();
+        $entetes = $this->enTetes($client, self::DIRIGEANT_EMAIL, self::STRUCTURE_A);
+        $client->request('POST', '/evenements', server: $entetes, content: json_encode([
+            'titre' => 'Collecte',
+            'debut' => '2027-01-13T09:00:00+00:00',
+            'fin' => '2027-01-13T12:00:00+00:00',
+            'nb_personnes' => 6,
+            'a_prevoir' => [['type' => 'materiel', 'libelle' => 'Gilets', 'quantite' => 6], ['type' => 'document', 'libelle' => 'Attestation']],
+        ]));
+        $this->assertResponseStatusCodeSame(201);
+        $id = json_decode($client->getResponse()->getContent(), true)['id'];
+
+        $client->request('GET', "/evenements/$id", server: $entetes);
+        $evenement = json_decode($client->getResponse()->getContent(), true);
+        $this->assertSame(6, $evenement['nb_personnes']);
+        $this->assertCount(2, $evenement['a_prevoir']);
+        // La conversation naît avec l'événement (messagerie active dans la structure A).
+        $this->assertNotNull($evenement['conversation_id']);
+
+        $client->request('PATCH', "/evenements/$id", server: $entetes, content: json_encode(['nb_personnes' => null]));
+        $this->assertResponseIsSuccessful();
+        $this->assertNull(json_decode($client->getResponse()->getContent(), true)['nb_personnes']);
+    }
+
+    public function testNombreDePersonnesInvalideRefuse(): void
+    {
+        $client = static::createClient();
+        $client->request('POST', '/evenements', server: $this->enTetes($client, self::DIRIGEANT_EMAIL, self::STRUCTURE_A), content: json_encode([
+            'titre' => 'Collecte',
+            'debut' => '2027-01-13T09:00:00+00:00',
+            'fin' => '2027-01-13T12:00:00+00:00',
+            'nb_personnes' => 0,
+        ]));
+
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function testInscritVoitLaConversationDansSaListe(): void
+    {
+        $client = static::createClient();
+        $client->request('POST', '/evenements', server: $this->enTetes($client, self::DIRIGEANT_EMAIL, self::STRUCTURE_A), content: json_encode([
+            'titre' => 'Maraude du soir',
+            'debut' => '2027-01-14T18:00:00+00:00',
+            'fin' => '2027-01-14T20:00:00+00:00',
+        ]));
+        $id = json_decode($client->getResponse()->getContent(), true)['id'];
+
+        $entetesBenevole = $this->enTetes($client, self::BENEVOLE_EMAIL, self::STRUCTURE_A);
+        $client->request('PUT', "/evenements/$id/participation", server: $entetesBenevole, content: json_encode(['statut' => 'inscrit']));
+        $client->request('GET', '/conversations', server: $entetesBenevole);
+
+        $evenements = array_column(json_decode($client->getResponse()->getContent(), true), 'evenement_id');
+        $this->assertContains($id, $evenements);
+    }
+
     /** @return array<string, string> */
     private function enTetes(KernelBrowser $client, string $email, string $structureId): array
     {

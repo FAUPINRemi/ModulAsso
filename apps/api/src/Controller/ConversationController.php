@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Attribute\RequiresModule;
+use App\Messagerie\ConversationEvenement;
 use App\Structure\ContexteStructure;
 use App\Structure\ContexteUtilisateur;
 use App\TempsReel\Diffuseur;
@@ -35,6 +36,7 @@ class ConversationController
         private readonly ContexteStructure $contexte,
         private readonly ContexteUtilisateur $utilisateur,
         private readonly Diffuseur $diffuseur,
+        private readonly ConversationEvenement $conversationEvenement,
     ) {
     }
 
@@ -174,18 +176,7 @@ class ConversationController
             throw new NotFoundHttpException('Événement introuvable.');
         }
 
-        $conversationId = $this->connexion->fetchOne(
-            'SELECT id FROM conversation WHERE evenement_id = :id AND structure_id = :structure ORDER BY cree_le LIMIT 1',
-            ['id' => $id, 'structure' => $structureId],
-        );
-        if (!is_string($conversationId)) {
-            $conversationId = (string) $this->connexion->fetchOne(
-                "INSERT INTO conversation (structure_id, type, evenement_id, cree_par)
-                 VALUES (:structure, 'evenement', :evenement, :membre) RETURNING id",
-                ['structure' => $structureId, 'evenement' => $id, 'membre' => $membreId],
-            );
-        }
-        $this->ajouterParticipant($structureId, $conversationId, $membreId);
+        $conversationId = $this->conversationEvenement->rejoindre($structureId, $id, $membreId);
 
         return new JsonResponse(['id' => $conversationId]);
     }
