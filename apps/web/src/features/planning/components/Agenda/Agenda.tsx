@@ -5,6 +5,7 @@ import { LienVue } from "@/components/layout/Vue";
 import { buttonClasses } from "@/components/ui/Button/Button";
 import { AgendaListe } from "@/features/planning/components/AgendaListe";
 import { TachesListe } from "@/features/planning/components/TachesListe";
+import { LiaisonGoogle } from "@/features/agenda-google/components/LiaisonGoogle";
 import { assoCourante } from "@/features/structure/mes-structures";
 
 export type VueAgenda = "evenements" | "taches";
@@ -15,7 +16,7 @@ const ONGLETS = [
 ];
 
 /** Maquette M-Agenda : deux onglets, Événements et Mes tâches. Partagé bureau et mobile. */
-export async function Agenda({ vue }: { vue: VueAgenda }) {
+export async function Agenda({ vue, google, mobile = false }: { vue: VueAgenda; google?: string; mobile?: boolean }) {
   const { courante } = await assoCourante();
   const encadrant = courante?.role_code === "dirigeant" || courante?.role_code === "responsable";
 
@@ -34,7 +35,14 @@ export async function Agenda({ vue }: { vue: VueAgenda }) {
         }
       />
       <OngletsLiens onglets={ONGLETS} actif={vue} label="Affichage" />
-      {vue === "taches" ? <TachesListe /> : <AgendaListe />}
+      {vue === "taches" ? (
+        <TachesListe />
+      ) : (
+        <div className="flex flex-col gap-4">
+          <AgendaListe />
+          <LiaisonGoogle mobile={mobile} retour={google} />
+        </div>
+      )}
     </>
   );
 }
