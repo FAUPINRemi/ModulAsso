@@ -1,1 +1,1 @@
-export { DispoSemaine } from "./DispoSemaine";
+export { DispoSemaine, lundiDe } from "./DispoSemaine";
