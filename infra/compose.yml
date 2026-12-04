@@ -114,6 +114,26 @@ services:
       db: { condition: service_healthy }
     networks: [interne]
 
+  # Chaque nuit, en tâche planifiée sur l'hôte (hors de ce dépôt) :
+  #   0 3 * * * docker compose -f infra/compose.yml --profile outils run --rm journal-purge
+  journal-purge:
+    <<: *api
+    restart: "no"
+    profiles: [outils]
+    environment:
+      APP_ENV: prod
+      DATABASE_HOST: db
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: modulasso
+      DATABASE_USER: modulasso_owner
+      DATABASE_PASSWORD_FILE: /run/secrets/db_owner_password
+      APP_SECRET_FILE: /run/secrets/app_secret
+    secrets: [app_secret, db_owner_password]
+    command: [php, bin/console, app:journal:purger, --no-interaction]
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [interne]
+
   web:
     <<: *durci
     build: ../apps/web
